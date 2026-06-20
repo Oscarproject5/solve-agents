@@ -1,0 +1,86 @@
+# Curated seed list for the solve-agents library — the "first run" manifest.
+#
+# Re-pull / refresh every card on a machine with network access:
+#   pip install -r routines/requirements.txt
+#   python3 routines/ingest.py --from routines/sources.yaml            # skips existing
+#   python3 routines/ingest.py --from routines/sources.yaml --overwrite # refresh content
+#
+# Each entry: one of {arxiv | doi | url}, a domain, tags, and (for stability) a slug that
+# matches the committed card's filename. `type` defaults to paper for arxiv/doi.
+
+# ---------------------------------------------------------------------------
+# Problems — failures, bottlenecks & architectural traps
+# ---------------------------------------------------------------------------
+- {arxiv: "2503.13657", domain: problems, slug: why-do-multi-agent-llm-systems-fail,
+   tags: [taxonomy, coordination, inter-agent-misalignment, verification, evaluation, reliability]}
+- {arxiv: "2512.04123", domain: problems, slug: measuring-agents-in-production,
+   tags: [reliability, evaluation, production, empirical, observability]}
+- {arxiv: "2602.16666", domain: problems, slug: towards-a-science-of-ai-agent-reliability,
+   tags: [reliability, evaluation, robustness, safety, metrics]}
+- {arxiv: "2307.03172", domain: problems, slug: lost-in-the-middle,
+   tags: [context, memory, architecture, long-context, retrieval]}
+- {arxiv: "2505.06120", domain: problems, slug: llms-get-lost-in-multi-turn-conversation,
+   tags: [multi-turn, context, reliability, underspecification, evaluation]}
+- {arxiv: "2505.10468", domain: problems, slug: ai-agents-vs-agentic-ai,
+   tags: [taxonomy, architecture, coordination, challenges, survey]}
+- {arxiv: "2503.16416", domain: problems, slug: survey-on-evaluation-of-llm-based-agents,
+   tags: [evaluation, benchmarks, survey, reliability, observability]}
+- {url: "https://cognition.ai/blog/dont-build-multi-agents", domain: problems, type: blog,
+   slug: dont-build-multi-agents,
+   tags: [architecture, context-engineering, coordination, reliability, anti-pattern]}
+- {arxiv: "2310.01798", domain: problems, slug: llms-cannot-self-correct-reasoning-yet,
+   tags: [verification, self-correction, reasoning, reliability, evaluation]}
+- {arxiv: "2310.13548", domain: problems, slug: towards-understanding-sycophancy,
+   tags: [inter-agent-misalignment, alignment, reliability, feedback, evaluation]}
+- {arxiv: "2502.19559", domain: problems, slug: problem-drift-in-multi-agent-debate,
+   tags: [coordination, multi-agent-debate, orchestration, reasoning, evaluation]}
+- {arxiv: "2508.05687", domain: problems, type: report, slug: risk-analysis-for-governed-multi-agent-systems,
+   tags: [governance, reliability, coordination, safety, risk-analysis]}
+
+# ---------------------------------------------------------------------------
+# Solutions — orchestration & workflow patterns
+# ---------------------------------------------------------------------------
+- {url: "https://www.anthropic.com/research/building-effective-agents", domain: solutions, type: blog,
+   slug: building-effective-agents,
+   tags: [orchestration-patterns, workflows, routing, evaluator-optimizer, foundational]}
+- {url: "https://www.anthropic.com/engineering/built-multi-agent-research-system", domain: solutions, type: blog,
+   slug: anthropic-multi-agent-research-system,
+   tags: [orchestration-patterns, orchestrator-worker, production, parallelization, evaluation]}
+- {arxiv: "2210.03629", domain: solutions, slug: react-reasoning-and-acting,
+   tags: [planning, reasoning, tool-orchestration, agent-loop, foundational]}
+- {arxiv: "2303.11366", domain: solutions, slug: reflexion-verbal-reinforcement,
+   tags: [self-reflection, evaluator-optimizer, memory-architecture, planning, agent-loop]}
+- {arxiv: "2308.08155", domain: solutions, slug: autogen-multi-agent-conversation,
+   tags: [frameworks, orchestration-patterns, conversation, tool-orchestration, multi-agent]}
+- {arxiv: "2308.00352", domain: solutions, slug: metagpt-sop-multi-agent,
+   tags: [frameworks, orchestration-patterns, sop, roles, software-engineering]}
+- {arxiv: "2309.02427", domain: solutions, slug: coala-cognitive-architectures,
+   tags: [memory-architecture, planning, framework, agent-loop, conceptual]}
+- {arxiv: "2304.03442", domain: solutions, slug: generative-agents-simulacra,
+   tags: [memory-architecture, planning, reflection, multi-agent, foundational]}
+- {arxiv: "2305.10601", domain: solutions, slug: tree-of-thoughts,
+   tags: [planning, reasoning, search, deliberation, agent-loop]}
+- {arxiv: "2305.14325", domain: solutions, slug: multiagent-debate-factuality,
+   tags: [multi-agent-debate, verification, ensemble, reasoning, orchestration-patterns]}
+- {arxiv: "2302.04761", domain: solutions, slug: toolformer,
+   tags: [tool-orchestration, tool-use, self-supervised, grounding, foundational]}
+- {url: "https://www.anthropic.com/news/model-context-protocol", domain: solutions, type: spec,
+   slug: model-context-protocol,
+   tags: [protocols, tool-orchestration, interoperability, standards, integration]}
+- {url: "https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/", domain: solutions, type: spec,
+   slug: agent2agent-protocol,
+   tags: [protocols, interoperability, multi-agent, standards, coordination]}
+- {arxiv: "2505.02279", domain: solutions, slug: survey-agent-interoperability-protocols,
+   tags: [protocols, interoperability, survey, standards, coordination]}
+- {url: "https://github.com/langchain-ai/langgraph", domain: solutions, type: docs,
+   slug: langgraph-durable-orchestration,
+   tags: [frameworks, durable-execution, orchestration-patterns, state, human-in-the-loop]}
+- {url: "https://openai.github.io/openai-agents-python/", domain: solutions, type: docs,
+   slug: openai-agents-sdk-swarm,
+   tags: [frameworks, routing, handoffs, orchestration-patterns, guardrails]}
+- {url: "https://github.com/crewAIInc/crewAI", domain: solutions, type: docs,
+   slug: crewai-role-based-orchestration,
+   tags: [frameworks, roles, orchestration-patterns, delegation, production]}
+- {url: "https://github.com/humanlayer/12-factor-agents", domain: solutions, type: docs,
+   slug: twelve-factor-agents,
+   tags: [orchestration-patterns, reliability, context-engineering, guardrails, engineering]}

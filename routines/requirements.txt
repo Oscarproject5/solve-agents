@@ -1,0 +1,9 @@
+# Required (frontmatter parsing, indexing, validation):
+PyYAML>=6.0
+
+# Optional — only needed for richer `ingest.py` runs on a machine with network.
+# The routines degrade gracefully (metadata-only stubs) if these are absent.
+requests>=2.28          # not strictly required; ingest uses urllib by default
+trafilatura>=1.6        # clean main-content extraction from articles/blogs -> Markdown
+markdownify>=0.11       # HTML -> Markdown fallback
+pymupdf4llm>=0.0.5      # PDF -> Markdown (pulls in PyMuPDF)
