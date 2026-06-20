@@ -13,9 +13,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install dependencies
-        run: pip install PyYAML
+      # No `pip install` — tools/build_index.py and tools/validate.py are pure stdlib.
       - name: Validate cards (schema, unique slugs, structure)
-        run: python3 routines/validate.py
+        run: python3 tools/validate.py
       - name: Check index is up to date
-        run: python3 routines/build_index.py --check
+        run: python3 tools/build_index.py --check

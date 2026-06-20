@@ -6,22 +6,30 @@ licensing policy, and the workflow for adding a source.
 
 ## Add a source
 
-**Option A — routine (preferred, needs network):**
+The usual path is the **`library-sync` skill** (`.claude/skills/library-sync/SKILL.md`), which a
+Claude Code Routine runs automatically (see `ROUTINE.md`). To add one by hand:
+
+**Option A — scaffold with `ingest.py` (needs network + `pip install -r tools/requirements.txt`):**
 
 ```bash
-python3 routines/ingest.py --arxiv 2503.13657 --domain problems \
+python3 tools/ingest.py --arxiv 2503.13657 --domain problems \
         --tags taxonomy,coordination,verification --slug why-do-multi-agent-llm-systems-fail
 # or --doi 10.x/y, or --url https://...  (use --type blog|docs|spec|report for non-papers)
 ```
 
 This writes `library/<domain>/<slug>.md` from `library/_template.md`, pre-filled with fetched
-metadata. Then fill in the `TODO` sections, set `verified: true` once you've confirmed details,
-run `python3 routines/build_index.py`, and `python3 routines/validate.py`.
+metadata. Then fill in the `TODO` sections and set `verified: true` once you've confirmed details.
 
-**Option B — by hand:** copy `library/_template.md` into the right domain folder, fill it in,
-then build the index and validate.
+**Option B — by hand:** copy `library/_template.md` into the right domain folder and fill it in.
 
-Also add the source to `routines/sources.yaml` so the curated set stays reproducible.
+Either way, finish with (these need **nothing installed** — pure stdlib):
+
+```bash
+python3 tools/build_index.py     # refresh library/INDEX.md + README index block
+python3 tools/validate.py        # must report 0 errors
+```
+
+Optionally add the source to `tools/sources.yaml` so the curated seed set stays reproducible.
 
 ## Card schema (frontmatter)
 
@@ -75,5 +83,5 @@ When in doubt, leave `full_text_included: false` and rely on the summary + `url`
 ## Verification bar
 
 A card is committed with `verified: true` only when you have confirmed (1) the source exists at
-`url` and (2) title, authors, year, and venue are correct. CI runs `validate.py`; you can run
-`validate.py --check-links` locally to confirm URLs resolve.
+`url` and (2) title, authors, year, and venue are correct. CI runs `tools/validate.py`; you can
+run `python3 tools/validate.py --check-links` locally to confirm URLs resolve.

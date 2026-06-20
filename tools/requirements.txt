@@ -1,0 +1,8 @@
+# The core tools (build_index.py, validate.py) need NOTHING here — they are pure stdlib.
+# Everything below is OPTIONAL, only for richer `ingest.py` runs on a networked machine.
+# Without them, ingest.py falls back to stdlib (urllib) and writes metadata-only stubs.
+
+PyYAML>=6.0             # only for `ingest.py --from tools/sources.yaml` (batch)
+trafilatura>=1.6        # clean main-content extraction from articles/blogs -> Markdown
+markdownify>=0.11       # HTML -> Markdown fallback
+pymupdf4llm>=0.0.5      # PDF -> Markdown (pulls in PyMuPDF)

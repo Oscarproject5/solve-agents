@@ -1,7 +1,8 @@
-"""Shared helpers for the solve-agents library routines.
+"""Shared helpers for the solve-agents library tools.
 
 Pure-stdlib where it matters (frontmatter parsing, indexing, validation) so the
-local-only routines run anywhere with just PyYAML. Network + rich extraction
+local tools run anywhere with NOTHING installed -- which is what lets a Claude Code
+Routine drive them without a setup step. Network + rich extraction
 (arXiv/Crossref/HTML/PDF) use optional dependencies and degrade gracefully.
 """
 from __future__ import annotations
@@ -14,12 +15,9 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-try:
-    import yaml
-except ImportError:  # pragma: no cover - PyYAML is a hard requirement
-    raise SystemExit(
-        "PyYAML is required. Install it with: pip install -r routines/requirements.txt"
-    )
+# No third-party dependency: frontmatter is read with the small stdlib parser below,
+# which matches dump_frontmatter()'s output, so build_index.py / validate.py run with
+# nothing installed. ingest.py's batch --from path lazily imports PyYAML only if used.
 
 # --------------------------------------------------------------------------- #
 # Paths & schema
@@ -63,10 +61,63 @@ def dir_for_domain(domain: str) -> Path:
 
 
 # --------------------------------------------------------------------------- #
-# Frontmatter (read with PyYAML, write with a deterministic emitter)
+# Frontmatter (stdlib reader + deterministic emitter; no PyYAML required)
 # --------------------------------------------------------------------------- #
+def _unquote(token: str) -> str:
+    token = token.strip()
+    if len(token) >= 2 and token[0] == '"' and token[-1] == '"':
+        return token[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+    return token
+
+
+def _parse_scalar(token: str):
+    token = token.strip()
+    if token == "" or token == '""':
+        return ""
+    if token[0] == '"':
+        return _unquote(token)
+    if token == "true":
+        return True
+    if token == "false":
+        return False
+    if re.fullmatch(r"-?\d+", token):
+        return int(token)
+    return token
+
+
+def _split_flow(inner: str):
+    """Split a flow-list body on commas that are not inside double quotes."""
+    items, buf, in_q, esc = [], [], False, False
+    for ch in inner:
+        if esc:
+            buf.append(ch); esc = False; continue
+        if ch == "\\":
+            buf.append(ch); esc = True; continue
+        if ch == '"':
+            in_q = not in_q; buf.append(ch); continue
+        if ch == "," and not in_q:
+            items.append("".join(buf)); buf = []; continue
+        buf.append(ch)
+    tail = "".join(buf)
+    if tail.strip():
+        items.append(tail)
+    return items
+
+
+def _parse_value(raw: str):
+    raw = raw.strip()
+    if raw.startswith("[") and raw.endswith("]"):
+        inner = raw[1:-1].strip()
+        return [_parse_scalar(x) for x in _split_flow(inner)] if inner else []
+    return _parse_scalar(raw)
+
+
 def parse_card(text: str):
-    """Return (meta: dict, body: str) for a card's markdown text."""
+    """Return (meta: dict, body: str) for a card's markdown text.
+
+    Parses the subset of YAML emitted by dump_frontmatter(): one ``key: value`` per
+    line, scalars (quoted strings, ints, bools, empty), and flow lists ``[a, b]``.
+    """
     if not text.startswith("---"):
         return {}, text
     lines = text.splitlines()
@@ -77,7 +128,12 @@ def parse_card(text: str):
             break
     if end is None:
         return {}, text
-    meta = yaml.safe_load("\n".join(lines[1:end])) or {}
+    meta = {}
+    for line in lines[1:end]:
+        if not line.strip() or line.lstrip().startswith("#") or ":" not in line:
+            continue
+        key, _, raw = line.partition(":")
+        meta[key.strip()] = _parse_value(raw)
     body = "\n".join(lines[end + 1:]).lstrip("\n")
     return meta, body
 

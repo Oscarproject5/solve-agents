@@ -3,14 +3,12 @@
 A curated, version-controlled **library of verified sources** on two complementary topics in
 multi-agent / agentic LLM systems:
 
-- **Problems** — the litany of *production failures, orchestration bottlenecks, and architectural
-  traps* that plague multi-agent systems.
-- **Solutions** — *published and verified solutions* to workflow / agent orchestration problems
-  (patterns, frameworks, protocols, architectures).
+- **Problems** — production failures, orchestration bottlenecks, and architectural traps.
+- **Solutions** — published & verified solutions to workflow / agent orchestration problems.
 
-Each source is a Markdown **card** with structured metadata, a faithful summary, key takeaways,
-the specific failure modes or solution patterns it covers, and a citation. The library is seeded
-by a first research run and is designed to keep growing via repeatable **routines**.
+Each source is a Markdown **card** (metadata + faithful summary + key takeaways + the failure
+modes / solution patterns it covers + a citation). The library was seeded with 30 verified
+sources and is kept current by a **Claude Code Routine** — no local setup required.
 
 ## Layout
 
@@ -19,43 +17,47 @@ library/
   problems/<slug>.md     # Domain A: failures, bottlenecks & architectural traps
   solutions/<slug>.md    # Domain B: orchestration & workflow patterns
   _template.md           # the source-card template
-  INDEX.md               # auto-generated master index (by domain → tag)
-routines/
-  ingest.py              # arXiv id / DOI / URL  → fetch → scaffold a card (needs network)
-  build_index.py         # rebuild library/INDEX.md + the index block in this README
+  INDEX.md               # auto-generated index (by domain -> tag)
+tools/                   # plain-stdlib helper scripts (NOT the Routines feature)
+  build_index.py         # rebuild INDEX.md + the index block in this README
   validate.py            # schema / link validation (CI gate)
-  sources.yaml           # the curated seed manifest (the "first run")
-  common.py              # shared helpers
-docs/CONTRIBUTING.md     # taxonomy, how to add a source, licensing policy
+  ingest.py              # arXiv id / DOI / URL -> scaffold a card (optional deps)
+  common.py  sources.yaml  requirements.txt
+.claude/skills/library-sync/   # the /library-sync skill the Routine runs
+CLAUDE.md                # repo conventions for any agent / Routine session
+ROUTINE.md               # how to set up the Claude Code Routine that maintains this library
+docs/CONTRIBUTING.md     # taxonomy, card schema, licensing policy
 ```
 
-## Using the routines
+## Keeping the library current — a Claude Code Routine
+
+This repo is designed to be maintained by a
+**[Claude Code Routine](https://code.claude.com/docs/en/routines)** — a cloud automation with
+**no install** that doesn't depend on your laptop being on. The routine runs the **`/library-sync`**
+skill on a schedule to **grow** (find & add new verified sources) and **maintain** (re-check
+links, attach full text where licensed, reindex) the library, then opens a PR.
+
+See **[`ROUTINE.md`](ROUTINE.md)** for the ready-to-paste prompt and setup steps (create it at
+**claude.ai/code/routines** or with **`/schedule`** in the CLI).
+
+> **"routines" vs `tools/`:** *Routines* is the Anthropic cloud-automation feature that drives
+> this repo. The `tools/` folder is just plain Python helper scripts the routine calls — they
+> need **nothing installed** (`build_index.py` / `validate.py` are pure standard library).
+
+## Tools (run anywhere, no install)
 
 ```bash
-pip install -r routines/requirements.txt
-
-# Add one source (auto-fetches metadata + content where licensing permits):
-python3 routines/ingest.py --arxiv 2503.13657 --domain problems \
-        --tags taxonomy,coordination,verification
-
-# Re-pull / refresh the whole curated set:
-python3 routines/ingest.py --from routines/sources.yaml --overwrite
-
-# Rebuild the index and validate:
-python3 routines/build_index.py
-python3 routines/validate.py            # add --check-links to verify every URL resolves
+python3 tools/build_index.py     # rebuild library/INDEX.md + this README's index block
+python3 tools/validate.py        # schema/structure checks; add --check-links to verify URLs
+# optional (needs `pip install -r tools/requirements.txt` for network / full-text):
+python3 tools/ingest.py --arxiv 2503.13657 --domain problems --tags taxonomy,verification
 ```
 
-`build_index.py` and `validate.py` are pure local file operations (no network). `ingest.py`
-needs outbound network and optional parsers (`trafilatura`, `markdownify`, `pymupdf4llm`); it
-degrades to a metadata-only stub if those are unavailable.
+## A note on full text (`full_text_included`)
 
-## A note on the first run & `full_text_included`
-
-The seed cards were assembled in a sandbox **without outbound network to source hosts**, so each
-card is a *verified annotation* (metadata + faithful summary + takeaways) rather than a verbatim
-copy — every card sets `full_text_included: false`. To attach verbatim content where a source's
-license permits (e.g. arXiv, open docs), run `ingest.py` on a networked machine; see
+Cards default to verified summaries + links (`full_text_included: false`). Verbatim full text is
+attached only where a source's license clearly permits, **and** only when the routine's
+environment allows network egress to the source host. See
 [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) for the licensing policy.
 
 ## Index
@@ -105,5 +107,5 @@ license permits (e.g. arXiv, open docs), run `ingest.py` on a networked machine;
 ## Contributing
 
 See [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) for the tag taxonomy, the card schema, and how
-to add or refresh a source. Sources are added only after their existence and bibliographic
+to add or refresh a source. Sources are committed only after their existence and bibliographic
 details are verified (`verified: true`).

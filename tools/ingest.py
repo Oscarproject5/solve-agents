@@ -3,12 +3,12 @@
 
 Runs on a machine with outbound network (your laptop / CI). Examples:
 
-  python3 routines/ingest.py --arxiv 2503.13657 --domain problems \
+  python3 tools/ingest.py --arxiv 2503.13657 --domain problems \
         --tags taxonomy,coordination,verification
-  python3 routines/ingest.py --doi 10.1145/3586183 --domain solutions --tags frameworks
-  python3 routines/ingest.py --url https://www.anthropic.com/research/building-effective-agents \
+  python3 tools/ingest.py --doi 10.1145/3586183 --domain solutions --tags frameworks
+  python3 tools/ingest.py --url https://www.anthropic.com/research/building-effective-agents \
         --domain solutions --type blog --tags orchestration-patterns
-  python3 routines/ingest.py --from routines/sources.yaml      # batch (the "first run")
+  python3 tools/ingest.py --from tools/sources.yaml      # batch (needs PyYAML)
 
 The card format matches library/_template.md so build_index.py / validate.py treat
 ingested and hand-written cards identically. Without network (or optional parsers) it
@@ -18,8 +18,6 @@ from __future__ import annotations
 
 import argparse
 import sys
-
-import yaml
 
 from common import (
     DOMAINS, TYPES, dir_for_domain, fetch_arxiv, fetch_crossref, fetch_url,
@@ -147,6 +145,13 @@ def main() -> int:
     args = ap.parse_args()
 
     if args.from_file:
+        try:
+            import yaml
+        except ImportError:
+            raise SystemExit(
+                "Batch --from needs PyYAML (pip install pyyaml). Single-source ingest and "
+                "build_index.py / validate.py need nothing installed."
+            )
         specs = yaml.safe_load(open(args.from_file, encoding="utf-8")) or []
         print(f"Batch ingest: {len(specs)} sources from {args.from_file}")
         for spec in specs:
